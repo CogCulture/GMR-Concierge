@@ -1,64 +1,58 @@
 {
   "bot_config": {
     "bot_name": "AeroAI Concierge",
-    "subtitle": "Your smart assistant for everything at Aerocity",
+    "subtitle": "Ask me anything about the estate.",
     "welcome_message": "Hello! Welcome to GMR Aerocity. How can I help you today?",
     "fallback_message": "I'm sorry, I couldn't find an answer to that question. Could you try choosing one of the topics below?",
     "footer_text": "Powered by AeroAI Concierge"
   },
   "categories": [
     {
-      "name": "Aerocity Concierge",
-      "icon": "🏨",
+      "domain": "dining",
       "qa_pairs": [
-        {
-          "title": "Plan your time",
-          "subtitle": "4 hours between meetings",
-          "icon_type": "calendar_clock",
-          "question": "I have 4 hours between meetings. What can I do at Aerocity?"
-        },
-        {
-          "title": "What's happening",
-          "subtitle": "This weekend",
-          "icon_type": "calendar",
-          "question": "Is there anything happening this weekend at Aerocity?"
-        },
-        {
-          "title": "Meetings & MICE",
-          "subtitle": "Conference facilities",
-          "icon_type": "users",
-          "question": "What MICE and conference facilities are available at Aerocity?"
-        },
-        {
-          "title": "Just landed",
-          "subtitle": "A full-day itinerary",
-          "icon_type": "pin",
-          "question": "I just landed in Delhi. Can you plan my full day?"
-        },
-        {
-          "title": "Client coffee",
-          "subtitle": "Beyond a hotel lobby",
-          "icon_type": "coffee",
-          "question": "Where can I take a client for coffee that isn't a hotel lobby?"
-        },
-        {
-          "title": "Drinks & music",
-          "subtitle": "Plans for tonight",
-          "icon_type": "music",
-          "question": "Where can I go for drinks and good music tonight?"
-        },
-        {
-          "title": "100-person event",
-          "subtitle": "Conference venues",
-          "icon_type": "users",
-          "question": "What conference venues are available for a 100-person event?"
-        },
-        {
-          "title": "Upcoming events",
-          "subtitle": "Where to attend them",
-          "icon_type": "ticket",
-          "question": "Where can I attend upcoming events in Aerocity?"
-        }
+        { "question": "Where can I eat right now?" },
+        { "question": "Where can I take a client for coffee that isn't a hotel lobby?" },
+        { "question": "Where can I go for drinks and good music tonight?" },
+        { "question": "Is there a gym or spa I can use without a room?" },
+        { "question": "Where's the nearest ATM or pharmacy?" },
+        { "question": "Where can I store my luggage?" }
+      ]
+    },
+    {
+      "domain": "events",
+      "qa_pairs": [
+        { "question": "Is there anything happening this weekend at Aerocity?" },
+        { "question": "Where can I attend upcoming events in Aerocity?" },
+        { "question": "What's on today?" },
+        { "question": "Is there anything free this month?" }
+      ]
+    },
+    {
+      "domain": "parking",
+      "qa_pairs": [
+        { "question": "Where do I park for Worldmark?" },
+        { "question": "What are the parking charges?" },
+        { "question": "Is valet parking available?" },
+        { "question": "What are the parking timings?" },
+        { "question": "How do I get to Aerocity from T3?" }
+      ]
+    },
+    {
+      "domain": "mice",
+      "qa_pairs": [
+        { "question": "What MICE and conference facilities are available at Aerocity?" },
+        { "question": "What conference venues are available for a 100-person event?" },
+        { "question": "What suits a product launch?" },
+        { "question": "How do I raise an enquiry for a meeting space?" }
+      ]
+    },
+    {
+      "domain": "registration",
+      "qa_pairs": [
+        { "question": "Where is the Registration and Evaluation Centre?" },
+        { "question": "What documents do I need to bring?" },
+        { "question": "What are the opening hours?" },
+        { "question": "How long does the process take?" }
       ]
     }
   ]

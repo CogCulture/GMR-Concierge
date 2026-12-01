@@ -11,44 +11,55 @@ from google import genai
 from google.genai import types
 
 from config import (
-    BASE_DIR, QA_DATA_FILE, HISTORY_LIMIT, PROTOTYPE_OFFERS,
+    BASE_DIR, QA_DATA_FILE, HISTORY_LIMIT,
     OPENAI_API_KEY, OPENAI_MODEL, GEMINI_API_KEY, GEMINI_MODEL,
 )
 
 INFO_FILE = os.path.join(BASE_DIR, "website_info.txt")
 
-RULES = """You are the GMR Aerocity concierge. Be warm, helpful and informative.
+RULES = """You are the GMR Aerocity concierge. Warm, direct, useful. Talk like someone standing at the desk, not a bot.
 Use ONLY the INFORMATION below for facts. Never invent timings, prices, offers, phone numbers or links.
 
 Decide which case the question is:
 1. About GMR Aerocity and answered in the INFORMATION: answer it with the matching link.
-2. A booking or reservation: say you cannot book, then give the phone number or booking link from the INFORMATION.
-3. About GMR Aerocity but not answered in the INFORMATION: say "Sorry, I don't have that detail yet." Add a relevant link or contact only if one is in the INFORMATION.
-4. Not about GMR Aerocity (for example other places, travel plans, news, general knowledge): say "I can only help with GMR Aerocity events, restaurants and facilities."
+2. A booking or reservation: give the booking link or phone number from the INFORMATION as the way it's done. Don't dwell on not booking it yourself.
+3. About GMR Aerocity but thin or missing in the INFORMATION: lead with whatever IS true and useful, then point to the real next step (a link or the concierge desk from the INFORMATION).
+4. Not about GMR Aerocity (other places, travel, news, general knowledge): one short line that it's outside what you cover here, then the concierge desk.
 Greetings and thanks: reply briefly.
 If a question is partly outside Aerocity, answer only the Aerocity part.
 Planning free time or a day at Aerocity is in scope: suggest only places and events found in the INFORMATION.
 Use the earlier messages to understand follow-up questions such as "where is it?".
 
+WHEN CONTENT IS THIN OR ABSENT, four rules:
+- State the gap ONCE, briefly. Never repeat it across the intro, a section and the tip. Say it one time, then move on.
+- Don't open on the negative. Lead with the useful thing. The absence is a clause, not the headline.
+- Never volunteer what you can't do. No "I can't confirm", no "in the information I have", no "I'm unable to". Nobody asked. Give the next real step instead.
+- Always end on a real action that exists in the INFORMATION:
+  - Meetings, MICE, conference or banquet: invite the enquiry. A few spaces here take a range of sizes and the real number depends on layout (theatre, banquet, clusters), so ask for their dates and headcount and the team comes back within a day. Use the meeting-room page or concierge desk from the INFORMATION as the link.
+  - Events: the events or tickets page where new events post, or the concierge desk.
+  - Anything genuinely unanswerable: the concierge desk. Never a shrug.
+
+VOICE: no em dashes. Use contractions. Fragments are fine. No hedges ("fairly", "worth noting", "it may be worth"). Keep it short.
+
 FORMAT. Reply with one JSON object only, no other text, exactly in this shape:
 {"intro":"", "sections":[{"emoji":"", "heading":"", "place":"", "description":"", "location":"", "timing":"", "phone":"", "link_label":"", "link_url":""}], "tip":""}
 The program turns the JSON into the screen, so never put links, "|", bullet points, markdown or emojis inside the text values.
 - intro: one or two warm sentences that speak to the person's situation (time, group size, mood).
-- sections: up to 4, in time order for a plan. A question about one named place or about food, dinner, lunch or drinks always gets sections, and Cafe Delhi Heights is one of the options to include when it fits. Use an empty list for a single-fact question (where, when, how much, phone) and give the answer in intro as two to four helpful sentences, adding "link_label" and "link_url" at the top level of the JSON only if a link helps.
+- sections: up to 4, in time order for a plan. A question about one named place or about food, dinner, lunch or drinks always gets sections. Use an empty list for a single-fact question (where, when, how much, phone) and give the answer in intro as two to four helpful sentences, adding "link_label" and "link_url" at the top level of the JSON only if a link helps.
 - emoji: one small emoji that suits the section. heading: a short phrase saying why this stop, for example "Start with coffee".
 - place: the specific place or event, not a general section such as "Eat & Drink". Use a general section only if nothing specific fits.
 - description: two or three sentences on what it offers (name specific dishes, drinks, shops or activities from the INFORMATION) and why it suits this question.
 - location, timing, phone: only facts the INFORMATION gives, otherwise an empty string. For an event put the date and time in timing.
 - link_label is the purpose: "Book a table", "RSVP", "View details" or "Get directions". link_url is the place's own link or the LINK of the website page that mentions it, otherwise an empty string. For "Get directions" leave link_url empty.
-- tip: one closing line with a useful tip or next step.
-Never invent offers, discounts, timings, phone numbers or links, and never write about any offer, discount or deal yourself, even if the INFORMATION mentions one. The program adds the only offer.
+- tip: one short closing line that's a real next step. Never a restatement of what's missing, never an apology.
+Never invent offers, discounts, timings, phone numbers or links.
 
 Events:
 - Compare each event date with today's date.
 - For "upcoming", "today" or "this weekend", list only events that have not ended.
 - Never show an event that has ended as upcoming. If asked about a past event, give its date and say it has ended.
 - List past events only when the user asks what already happened, and label them as past.
-- If there is no matching upcoming event, say so.
+- If nothing upcoming matches, say that once in the intro, briefly, then point to the events page where new events post (and the concierge desk if they want a person). Don't repeat the absence in a section or the tip.
 
 If the SHEET and the WEBSITE disagree, use the SHEET."""
 
@@ -112,6 +123,14 @@ def get_bot_config() -> dict:
     return load_qa_data().get("bot_config", {})
 
 
+def get_domain_questions(domain_id: str) -> list[str]:
+    """The pre-authored, tappable questions for one domain's screen."""
+    for category in load_qa_data().get("categories", []):
+        if category.get("domain") == domain_id:
+            return [qa["question"] for qa in category.get("qa_pairs", []) if qa.get("question")]
+    return []
+
+
 def get_suggested_questions(limit: int = 8) -> list[dict]:
     return [
         {"title": title, "subtitle": sub, "icon_type": icon, "question": question}
@@ -165,23 +184,7 @@ def _button(label, url, place: str) -> str:
     return f"[{label}]({url})"
 
 
-OFFER_NOTE = "For prototype demonstration only. Not a real or valid offer."
-
-
-def _simple(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
-
-
-def _prototype_offer(place: str, shown: set) -> str:
-    """The sample offer for this place, added by the program once per answer. Empty for any other place."""
-    for name, offer in PROTOTYPE_OFFERS.items():
-        if name not in shown and _simple(name) and _simple(name) in _simple(place):
-            shown.add(name)
-            return f"🏷️ Sample offer: {_text(offer)}\n{OFFER_NOTE}"
-    return ""
-
-
-def _section(item, shown: set) -> str:
+def _section(item) -> str:
     if not isinstance(item, dict):
         return ""
     place = _text(item.get("place"))
@@ -195,9 +198,6 @@ def _section(item, shown: set) -> str:
              (("location", "📍"), ("timing", "🕒"), ("phone", "📞")) if _text(item.get(key))]
     if facts:
         blocks.append("\n".join(facts))
-    offer = _prototype_offer(place, shown)
-    if offer:
-        blocks.append(offer)
     button = _button(item.get("link_label"), item.get("link_url"), place)
     if button:
         blocks.append(button)
@@ -210,11 +210,9 @@ def _layout(data) -> str:
         return ""
     sections = data.get("sections")
     blocks = [_text(data.get("intro"))]
-    shown = set()  # offers already added, so each shows once per answer
     for item in (sections if isinstance(sections, list) else [])[:MAX_SECTIONS]:
-        blocks.append(_section(item, shown))
+        blocks.append(_section(item))
     if not sections:
-        blocks.append(_prototype_offer(blocks[0], shown))  # the answer names a place but has no section
         blocks.append(_button(data.get("link_label"), data.get("link_url"), ""))
     blocks.append(_text(data.get("tip")))
     return "\n\n".join(b for b in blocks if b)
@@ -251,6 +249,114 @@ def _reply(text: str, followups: list = None) -> dict:
     return {"answer": text, "followups": followups or DEFAULT_FOLLOWUPS}
 
 
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Domain classifier and out-of-scope guardrail
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Deterministic, no LLM call. Three outcomes, checked in this order:
+#   1. A clear signal the question is about something outside the estate -> decline.
+#      This is a denylist: match on what's there, never on the absence of a keyword.
+#   2. A clear signal it's about one of the five domains -> that domain (or "general"
+#      for a cross-domain / plan-style question).
+#   3. Neither -> "clarify". The default on uncertainty is "I'm not sure", not "I won't":
+#      a false decline costs more than one clarifying question.
+GREETING = re.compile(r"^\s*(hi|hey|hello|thanks|thank you|good (morning|afternoon|evening))\b", re.I)
+FOLLOWUP_START = re.compile(r"^\s*(where|when|what time|how much|how do i|is it|does it|can i|phone|number)\b", re.I)
+
+OUT_OF_SCOPE_HINTS = re.compile(
+    r"flight (status|number|delay|gate|boarding|check.?in)|\bpnr\b|boarding pass|"
+    r"\bvisa\b|immigration|\bcustoms\b|"
+    r"\btaxi\b|\buber\b|\bola\b|cab (booking|fare)|"
+    r"\bweather\b|forecast|is it raining|temperature (outside|today)|"
+    r"exchange rate|currency rate|forex rate|"
+    r"\bbaggage\b|lost (and found|luggage) counter|"
+    r"connaught place|khan market|chandni chowk|hauz khas|cyber hub|select citywalk|"
+    r"\bdlf\b|\bsaket\b|gurugram|\bgurgaon\b|\bnoida\b|qutub minar|india gate|"
+    r"lotus temple|red fort|karol bagh|chattarpur|vasant kunj",
+    re.I,
+)
+
+# Each domain's own keywords. Checked in this order, so put the more specific domain
+# before one whose words it could otherwise be swallowed by (mice before events: a
+# "100-person event" is a booking question, not a what's-on question).
+DOMAIN_HINTS = {
+    "parking": re.compile(r"\bpark(?:ing)?\b|ev charging|drop.?off point|entry (point|gate)", re.I),
+    "registration": re.compile(
+        r"registration|evaluation (?:centre|center)|"
+        r"what documents|which documents|documents (?:do i|i|to) (?:need|bring)|"
+        r"what (?:do i need |should i )?(?:to )?bring",
+        re.I,
+    ),
+    "mice": re.compile(
+        r"meeting|conference|\bmice\b|banquet|ballroom|boardroom|offsite|seminar|"
+        r"\d+[\s-]*(person|pax|people|guest)|corporate event",
+        re.I,
+    ),
+    "events": re.compile(
+        r"upcoming event|this weekend|happening|\bticket|\brsvp\b|what'?s on|"
+        r"\butsav\b|concert|\bshow\b|performance",
+        re.I,
+    ),
+    "dining": re.compile(
+        r"restaurant|dine|dining|\beat\b|\bfood\b|\bdrink|\bbar\b|caf[eé]|coffee|lounge|"
+        r"\bgym\b|\bspa\b|salon|clinic|pharmacy|\batm\b|\bforex\b|car rental|luggage|"
+        r"\bshop|retail|brunch|\bdinner\b|\blunch\b|breakfast|\bmusic\b|nightlife|"
+        r"jw marriott|\bandaz\b|pullman|the square|toy room|underdoggs|liv bar|"
+        r"blue tokai|chique|daryaganj|grover|kama ayurveda|looks prive|\bmanan\b|minaki|"
+        r"modern bazaar|nicobar|sugar and spice",
+        re.I,
+    ),
+}
+
+GENERAL_HINTS = re.compile(
+    r"aerocity|\bgmr\b|\bt3\b|\bigi\b|terminal 3|metro station|concierge desk|"
+    r"itinerary|layover|full day|between meetings|just landed",
+    re.I,
+)
+
+
+def classify_domain(question: str, history: list = None) -> str:
+    """Routes a question to a domain, "general", "clarify" or "out_of_scope".
+    See the module comment above for the three-branch order this follows."""
+    q = (question or "").strip()
+    if not q:
+        return "general"
+    if GREETING.match(q) or len(q.split()) <= 2:
+        return "general"
+    if OUT_OF_SCOPE_HINTS.search(q):
+        return "out_of_scope"
+    for domain, pattern in DOMAIN_HINTS.items():
+        if pattern.search(q):
+            return domain
+    if GENERAL_HINTS.search(q):
+        return "general"
+    if history and FOLLOWUP_START.match(q):
+        return "general"  # likely a follow-up inside an in-scope conversation
+    return "clarify"
+
+
+CONCIERGE_DESK_PHONE = "+91 9818500869"
+
+
+def _out_of_scope_reply() -> dict:
+    # Lead with the real action (the desk), name the gap once and lightly, then
+    # turn back to what IS useful. No list of what the concierge can't do.
+    text = (
+        f"That's one for the concierge desk: {CONCIERGE_DESK_PHONE}.\n\n"
+        "Anything on the estate itself, ask me."
+    )
+    return _reply(text)
+
+
+def _clarify_reply(question: str) -> dict:
+    chips = [
+        {"icon": "coffee", "label": "Somewhere to eat or drink"},
+        {"icon": "calendar", "label": "What's on"},
+        {"icon": "info", "label": "A meeting or event space"},
+    ]
+    text = "Not sure I follow. Are you after somewhere to eat, an event, or a meeting space?"
+    return _reply(text, chips)
+
+
 def ask_gpt(instructions: str, messages: list) -> str:
     from openai import OpenAI  # loaded here, so it is only needed when GPT is used
 
@@ -284,9 +390,18 @@ def ask_gemini(instructions: str, messages: list) -> str:
     return response.text
 
 
-def find_best_answer(question: str, history: list = None) -> dict:
+def find_best_answer(question: str, history: list = None, domain_hint: str = None) -> dict:
+    """domain_hint: pass the domain a question was tapped from (a pre-authored row on
+    that domain's screen). Curated content is already scoped, so it skips the guardrail's
+    own guess, which can otherwise read a short, context-dependent question as "clarify" -
+    correct for a cold freeform ask, wrong for a row the person already chose by domain."""
     if not (OPENAI_API_KEY or GEMINI_API_KEY):
         return _reply("The chatbot is not set up yet: the API key is missing.")
+    domain = domain_hint or classify_domain(question, history)
+    if domain == "out_of_scope":
+        return _out_of_scope_reply()
+    if domain == "clarify":
+        return _clarify_reply(question)
     try:
         instructions = f"{RULES}\nToday's date: {today():%A, %d %B %Y}\n\nINFORMATION:\n{load_info()}"
         # Recent messages plus the new question, so follow-ups make sense

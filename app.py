@@ -168,20 +168,39 @@ def _domain_icon_uri(path: str, color: str) -> str:
     )
 
 
-# The five domains plus their SVG icon paths, lifted verbatim from docs/prototype.html
-# so the look matches exactly. Ids match what qa_engine.classify_domain() returns.
+# The six home-grid domains plus Registration, with their SVG icon paths (the
+# original five were lifted verbatim from docs/prototype.html; retail and hotels
+# are new, split out of the old combined "dining" domain - see the redesign
+# memory log for why). Ids match what qa_engine.classify_domain() returns. List
+# order is also the 3x2 home grid's reading order (row 1: dining, retail;
+# row 2: hotels, events; row 3: parking, mice) since HOME_GRID_DOMAINS below
+# just filters this list without reordering it.
 DOMAINS = [
     {
-        "id": "dining", "title": "Dining & outlets",
-        "sub": "Food, drink and services",
-        "desc": "Food, drink and shopping, plus the gym, spa, clinic, pharmacy, ATM and luggage storage.",
+        "id": "dining", "title": "Dining",
+        "sub": "Food & drink",
+        "desc": "Restaurants, cafes and bars across the district.",
         "tint": "#FBF2DC", "fg": "#8A6214",
         "path": '<path d="M5 3v7a2.5 2.5 0 005 0V3M7.5 10v11M18 3c-1.5 1.5-2 3.5-2 5.5V13h3.5V3z"/><path d="M18 13v8"/>',
     },
     {
+        "id": "retail", "title": "Retail",
+        "sub": "Shops & services",
+        "desc": "Fashion, lifestyle and grocery, plus the practical extras: salon, spa, pharmacy, ATM, forex and luggage storage.",
+        "tint": "#F5E6EE", "fg": "#8C3F66",
+        "path": '<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/>',
+    },
+    {
+        "id": "hotels", "title": "Hotels",
+        "sub": "Where to stay",
+        "desc": "Which hotel suits your stay, and how to book it.",
+        "tint": "#E3ECF2", "fg": "#315B74",
+        "path": '<path d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2M2 21h20"/>',
+    },
+    {
         "id": "events", "title": "Events",
         "sub": "What's on this week",
-        "desc": "Timings, prices and ticket links for everything on across the estate.",
+        "desc": "Timings, prices and ticket links for everything on across the district.",
         "tint": "#EDE7F6", "fg": "#4A3D7A",
         "path": '<path d="M3 8.5A2 2 0 005 6.5h14a2 2 0 002 2 2.2 2.2 0 000 4.4 2 2 0 00-2 2H5a2 2 0 00-2-2 2.2 2.2 0 000-4.4z"/><path d="M10 7.5v9" stroke-dasharray="2 2.6"/>',
     },
@@ -208,9 +227,9 @@ DOMAINS = [
     },
 ]
 
-# Home shows a clean 2x2 grid; Registration Centre is the least-used domain and
-# would be the fifth, odd card out, so it's a plain link below instead. It's
-# still in DOMAINS (and still has a real domain screen), just not a home card.
+# Home shows a clean 3x2 grid; Registration Centre has no home entry point at
+# all (removed per a prior pass). It's still in DOMAINS and still has a real
+# domain screen, reachable only via a typed/pre-authored question.
 HOME_GRID_DOMAINS = [d for d in DOMAINS if d["id"] != "registration"]
 
 # Per-domain card chip background + icon, built once so the big CSS block below can just drop it in.
@@ -240,7 +259,7 @@ def _get_domain(domain_id: str) -> dict:
 # doesn't run that check at all and is the long-standing pattern for this.
 _APP_CSS = f"""
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&family=Red+Hat+Text:wght@400;500;700&display=swap');
 
   :root {{
     --aero-navy: #14294B;
@@ -266,8 +285,26 @@ _APP_CSS = f"""
     justify-content: flex-start !important;
   }}
 
+  /* ══ ROOT-CAUSE FIX: Red Hat on Streamlit's own interactive/text elements ══
+     The html/body/.stApp rule below never reached card titles, card
+     subtitles or the composer input - confirmed by computed style landing
+     on Streamlit's own "Source Sans" - because Streamlit's base sheet sets
+     font-family on these specific components at higher specificity than a
+     page-level html/body rule (same class of problem as the alignment fix
+     above). Deliberately NOT a universal "*" selector: this app has no
+     icon-font glyphs (every icon here is inline SVG via background-image /
+     data-URI), but the selector list below is still kept to real text
+     components only, not "*", so an icon font introduced later doesn't
+     silently break into tofu. */
+  .stButton button, .stButton button *,
+  .stTextInput input, .stTextArea textarea,
+  [data-testid="stChatInput"] textarea,
+  .stMarkdown, .stMarkdown * {{
+    font-family: 'Red Hat Text', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  }}
+
   html, body, .stApp {{
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'Red Hat Text', -apple-system, BlinkMacSystemFont, sans-serif !important;
     background: var(--aero-cream) !important;
     color: var(--aero-navy) !important;
   }}
@@ -547,7 +584,7 @@ _APP_CSS = f"""
     margin: 2px 0 14px 0;
   }}
   .aero-hero-title {{
-    font-family: 'Fraunces', Georgia, serif !important;
+    font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-size: 30px;
     font-weight: 500;
     line-height: 1.1;
@@ -580,7 +617,7 @@ _APP_CSS = f"""
     margin: 0 0 12px 0;
   }}
 
-  /* ── Domain Cards: clean 2x2 grid (Registration is a link, not a card) ── */
+  /* ── Domain Cards: clean 3x2 grid, uniform half-width cards ── */
   .st-key-domain_cards {{
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
@@ -637,6 +674,7 @@ _APP_CSS = f"""
     font-weight: 400 !important;
   }}
   [class*="st-key-domain_card_"] button [data-testid="stMarkdownContainer"] strong {{
+    font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif !important;
     font-size: 14px !important;
     font-weight: 600 !important;
     color: var(--aero-navy) !important;
@@ -665,7 +703,7 @@ _APP_CSS = f"""
     flex-shrink: 0;
   }}
   .aero-dhero-title {{
-    font-family: 'Fraunces', serif;
+    font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 21px;
     font-weight: 500;
     margin: 0;

@@ -1,7 +1,7 @@
 {
   "bot_config": {
     "bot_name": "AeroAI Concierge",
-    "subtitle": "Ask me anything about the estate.",
+    "subtitle": "Ask me anything about the district.",
     "welcome_message": "Hello! Welcome to GMR Aerocity. How can I help you today?",
     "fallback_message": "I'm sorry, I couldn't find an answer to that question. Could you try choosing one of the topics below?",
     "footer_text": "Powered by AeroAI Concierge"
@@ -12,10 +12,26 @@
       "qa_pairs": [
         { "question": "Where can I eat right now?" },
         { "question": "Where can I take a client for coffee that isn't a hotel lobby?" },
-        { "question": "Where can I go for drinks and good music tonight?" },
+        { "question": "Where can I go for drinks and good music tonight?" }
+      ]
+    },
+    {
+      "domain": "retail",
+      "qa_pairs": [
+        { "question": "Where can I shop for fashion or lifestyle brands?" },
+        { "question": "Is there a grocery store nearby?" },
         { "question": "Is there a gym or spa I can use without a room?" },
         { "question": "Where's the nearest ATM or pharmacy?" },
         { "question": "Where can I store my luggage?" }
+      ]
+    },
+    {
+      "domain": "hotels",
+      "qa_pairs": [
+        { "question": "Which hotels are in the district?" },
+        { "question": "Which hotel suits a client stay?" },
+        { "question": "Which hotel is closest to T3?" },
+        { "question": "Which hotel has a pool or spa?" }
       ]
     },
     {

@@ -255,7 +255,7 @@ def _reply(text: str, followups: list = None) -> dict:
 # Deterministic, no LLM call. Three outcomes, checked in this order:
 #   1. A clear signal the question is about something outside the estate -> decline.
 #      This is a denylist: match on what's there, never on the absence of a keyword.
-#   2. A clear signal it's about one of the five domains -> that domain (or "general"
+#   2. A clear signal it's about one of the six domains -> that domain (or "general"
 #      for a cross-domain / plan-style question).
 #   3. Neither -> "clarify". The default on uncertainty is "I'm not sure", not "I won't":
 #      a false decline costs more than one clarifying question.
@@ -296,13 +296,31 @@ DOMAIN_HINTS = {
         r"\butsav\b|concert|\bshow\b|performance",
         re.I,
     ),
+    # Hotels before retail, and retail before dining: a bare "hotel" is checked
+    # first so "which hotel has a pool or spa" doesn't fall into retail's bare
+    # "spa", but excludes "hotel lobby" so "coffee that isn't a hotel lobby"
+    # still falls through to dining, not hotels - that's a real pre-authored
+    # question (see tests/test_classify_domain.py), not a hypothetical.
+    "hotels": re.compile(
+        r"\bhotels?\b(?!\s+lobby)|where (?:to |can i |should i )?stay\b|"
+        r"stay (?:the night|overnight)|check.?in time|check.?out time|book a room|"
+        r"hotel room|room service|nearest hotel|"
+        r"jw marriott|\bandaz\b|\bpullman\b|\baloft\b|\broseate\b|\bibis\b",
+        re.I,
+    ),
+    "retail": re.compile(
+        r"\bshop(?:ping)?\b|\bstore\b|\bboutique\b|\bfashion\b|\bapparel\b|\bclothing\b|"
+        r"\bgrocery\b|\bsupermarket\b|jewellery|jewelry|\bsalon\b|\bspa\b|\bgym\b|"
+        r"\bclinic\b|\bpharmacy\b|\batm\b|\bforex\b|currency exchange|\bluggage\b|"
+        r"car rental|"
+        r"nicobar|modern bazaar|\bminaki\b|\bchique\b|\bgrover\b|\bmanan\b|"
+        r"kama ayurveda|looks prive",
+        re.I,
+    ),
     "dining": re.compile(
         r"restaurant|dine|dining|\beat\b|\bfood\b|\bdrink|\bbar\b|caf[eé]|coffee|lounge|"
-        r"\bgym\b|\bspa\b|salon|clinic|pharmacy|\batm\b|\bforex\b|car rental|luggage|"
-        r"\bshop|retail|brunch|\bdinner\b|\blunch\b|breakfast|\bmusic\b|nightlife|"
-        r"jw marriott|\bandaz\b|pullman|the square|toy room|underdoggs|liv bar|"
-        r"blue tokai|chique|daryaganj|grover|kama ayurveda|looks prive|\bmanan\b|minaki|"
-        r"modern bazaar|nicobar|sugar and spice",
+        r"brunch|\bdinner\b|\blunch\b|breakfast|\bmusic\b|nightlife|"
+        r"toy room|underdoggs|liv bar|blue tokai|daryaganj|sugar and spice",
         re.I,
     ),
 }
@@ -342,7 +360,7 @@ def _out_of_scope_reply() -> dict:
     # turn back to what IS useful. No list of what the concierge can't do.
     text = (
         f"That's one for the concierge desk: {CONCIERGE_DESK_PHONE}.\n\n"
-        "Anything on the estate itself, ask me."
+        "Anything on the district itself, ask me."
     )
     return _reply(text)
 

@@ -186,14 +186,14 @@ DOMAINS = [
     {
         "id": "retail", "title": "Retail",
         "sub": "Shops & services",
-        "desc": "Fashion, lifestyle and grocery, plus the practical extras: salon, spa, pharmacy, ATM, forex and luggage storage.",
+        "desc": "Fashion, lifestyle and grocery, plus the practical extras: salon, pharmacy, ATM, forex and luggage storage.",
         "tint": "#F5E6EE", "fg": "#8C3F66",
         "path": '<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/>',
     },
     {
-        "id": "hotels", "title": "Hotels",
-        "sub": "Where to stay",
-        "desc": "Which hotel suits your stay, and how to book it.",
+        "id": "hotels", "title": "Hotels & Spa",
+        "sub": "Stay and spa",
+        "desc": "Which hotel suits your stay, plus spa and wellness, and how to book it.",
         "tint": "#E3ECF2", "fg": "#315B74",
         "path": '<path d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2M2 21h20"/>',
     },

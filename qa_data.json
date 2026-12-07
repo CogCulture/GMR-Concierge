@@ -10,56 +10,51 @@
     {
       "domain": "dining",
       "qa_pairs": [
-        { "question": "Where can I eat right now?" },
-        { "question": "Where can I take a client for coffee that isn't a hotel lobby?" },
-        { "question": "Where can I go for drinks and good music tonight?" }
+        { "question": "I'm hungry, what's open in Aerocity right now?" },
+        { "question": "Need a good coffee spot for a client meeting in Aerocity" },
+        { "question": "Where can I go for drinks and some good music tonight in Aerocity?" }
       ]
     },
     {
       "domain": "retail",
       "qa_pairs": [
-        { "question": "Where can I shop for fashion or lifestyle brands?" },
-        { "question": "Is there a grocery store nearby?" },
-        { "question": "Is there a gym or spa I can use without a room?" },
-        { "question": "Where's the nearest ATM or pharmacy?" },
-        { "question": "Where can I store my luggage?" }
+        { "question": "Where can I do some shopping in Aerocity?" },
+        { "question": "Is there a grocery store close by in Aerocity?" },
+        { "question": "Need an ATM or a pharmacy, where's the closest one?" }
       ]
     },
     {
       "domain": "hotels",
       "qa_pairs": [
-        { "question": "Which hotels are in the district?" },
-        { "question": "Which hotel suits a client stay?" },
-        { "question": "Which hotel is closest to T3?" },
-        { "question": "Which hotel has a pool or spa?" }
+        { "question": "Which 5-star hotels are there in Aerocity?" },
+        { "question": "Need a good hotel for a client, which one's closest to T3?" },
+        { "question": "Looking for a hotel in Aerocity with a pool and spa for a staycation" },
+        { "question": "Any spa in Aerocity that offers aromatherapy?" }
       ]
     },
     {
       "domain": "events",
       "qa_pairs": [
-        { "question": "Is there anything happening this weekend at Aerocity?" },
-        { "question": "Where can I attend upcoming events in Aerocity?" },
-        { "question": "What's on today?" },
-        { "question": "Is there anything free this month?" }
+        { "question": "Anything fun happening in Aerocity this weekend?" },
+        { "question": "What events are coming up in Aerocity?" },
+        { "question": "What's happening today at Aerocity?" }
       ]
     },
     {
       "domain": "parking",
       "qa_pairs": [
-        { "question": "Where do I park for Worldmark?" },
-        { "question": "What are the parking charges?" },
-        { "question": "Is valet parking available?" },
-        { "question": "What are the parking timings?" },
-        { "question": "How do I get to Aerocity from T3?" }
+        { "question": "Where should I park when visiting Aerocity?" },
+        { "question": "Is there valet parking in Aerocity?" },
+        { "question": "Just landed at T3, how do I get to Aerocity?" }
       ]
     },
     {
       "domain": "mice",
       "qa_pairs": [
-        { "question": "What MICE and conference facilities are available at Aerocity?" },
-        { "question": "What conference venues are available for a 100-person event?" },
-        { "question": "What suits a product launch?" },
-        { "question": "How do I raise an enquiry for a meeting space?" }
+        { "question": "What kind of conference spaces are there in Aerocity?" },
+        { "question": "Looking for a venue for around 100 people, what are my best options?" },
+        { "question": "Planning a product launch, which venue here would work best?" },
+        { "question": "How do I book a meeting room in Aerocity?" }
       ]
     },
     {

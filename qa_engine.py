@@ -279,20 +279,28 @@ OUT_OF_SCOPE_HINTS = re.compile(
 # before one whose words it could otherwise be swallowed by (mice before events: a
 # "100-person event" is a booking question, not a what's-on question).
 DOMAIN_HINTS = {
-    "parking": re.compile(r"\bpark(?:ing)?\b|ev charging|drop.?off point|entry (point|gate)", re.I),
+    "parking": re.compile(
+        r"\bpark(?:ing)?\b|\bvalet\b|ev charging|drop.?off point|entry (point|gate)|"
+        r"how (?:do|can) i get (?:to|here)|get to aerocity",
+        re.I,
+    ),
     "registration": re.compile(
         r"registration|evaluation (?:centre|center)|"
         r"what documents|which documents|documents (?:do i|i|to) (?:need|bring)|"
         r"what (?:do i need |should i )?(?:to )?bring",
         re.I,
     ),
+    # Bare "meeting" is too broad once dining has its own "client meeting" question
+    # ("coffee spot for a client meeting" must stay dining, not get hijacked here),
+    # so this only matches a meeting as a bookable space, not a meeting as an event.
     "mice": re.compile(
-        r"meeting|conference|\bmice\b|banquet|ballroom|boardroom|offsite|seminar|"
-        r"\d+[\s-]*(person|pax|people|guest)|corporate event",
+        r"meeting (?:room|space|venue)|book(?:ing)? (?:a )?meeting|"
+        r"conference|\bmice\b|banquet|ballroom|boardroom|offsite|seminar|"
+        r"\d+[\s-]*(person|pax|people|guest)|corporate event|product launch|launch event",
         re.I,
     ),
     "events": re.compile(
-        r"upcoming event|this weekend|happening|\bticket|\brsvp\b|what'?s on|"
+        r"upcoming event|\bevents?\b|this weekend|happening|\bticket|\brsvp\b|what'?s on|"
         r"\butsav\b|concert|\bshow\b|performance",
         re.I,
     ),
@@ -301,16 +309,21 @@ DOMAIN_HINTS = {
     # "spa", but excludes "hotel lobby" so "coffee that isn't a hotel lobby"
     # still falls through to dining, not hotels - that's a real pre-authored
     # question (see tests/test_classify_domain.py), not a hypothetical.
+    # Spa, aromatherapy, massage and wellness live here, not in retail: the
+    # "Hotels & Spa" card is where spa questions belong (gym, pharmacy, ATM,
+    # forex, grocery and luggage stay retail - those are standalone services,
+    # not the hotel-adjacent spa).
     "hotels": re.compile(
         r"\bhotels?\b(?!\s+lobby)|where (?:to |can i |should i )?stay\b|"
         r"stay (?:the night|overnight)|check.?in time|check.?out time|book a room|"
         r"hotel room|room service|nearest hotel|"
+        r"\bspa\b|aromatherapy|\bmassage\b|\bwellness\b|"
         r"jw marriott|\bandaz\b|\bpullman\b|\baloft\b|\broseate\b|\bibis\b",
         re.I,
     ),
     "retail": re.compile(
         r"\bshop(?:ping)?\b|\bstore\b|\bboutique\b|\bfashion\b|\bapparel\b|\bclothing\b|"
-        r"\bgrocery\b|\bsupermarket\b|jewellery|jewelry|\bsalon\b|\bspa\b|\bgym\b|"
+        r"\bgrocery\b|\bsupermarket\b|jewellery|jewelry|\bsalon\b|\bgym\b|"
         r"\bclinic\b|\bpharmacy\b|\batm\b|\bforex\b|currency exchange|\bluggage\b|"
         r"car rental|"
         r"nicobar|modern bazaar|\bminaki\b|\bchique\b|\bgrover\b|\bmanan\b|"
@@ -318,7 +331,7 @@ DOMAIN_HINTS = {
         re.I,
     ),
     "dining": re.compile(
-        r"restaurant|dine|dining|\beat\b|\bfood\b|\bdrink|\bbar\b|caf[eé]|coffee|lounge|"
+        r"restaurant|dine|dining|\beat\b|\bfood\b|\bhungry\b|\bdrink|\bbar\b|caf[eé]|coffee|lounge|"
         r"brunch|\bdinner\b|\blunch\b|breakfast|\bmusic\b|nightlife|"
         r"toy room|underdoggs|liv bar|blue tokai|daryaganj|sugar and spice",
         re.I,
